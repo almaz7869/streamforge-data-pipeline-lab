@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d2d">
+  <meta name="description" content="A hands-on data engineering pipeline lab: ingest, validate, transform and analyze event data.">
+  <title>StreamForge — Data Pipeline Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview"><span class="brand-mark">⌁</span><span>streamforge<small>DATA PLATFORM</small></span></a>
+      <div class="workspace"><span class="workspace-dot"></span> Sandbox workspace <span class="caret">⌄</span></div>
+      <p class="nav-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <a class="nav-item active" href="#overview"><span>▦</span> Pipeline overview</a>
+        <a class="nav-item" href="#pipeline"><span>◇</span> Pipeline runs</a>
+        <a class="nav-item" href="#quality"><span>◉</span> Data quality</a>
+        <a class="nav-item" href="#warehouse"><span>▤</span> Warehouse</a>
+      </nav>
+      <div class="sidebar-bottom"><div class="avatar">DE</div><div><b>Data Engineer</b><small>Learning workspace</small></div><span class="dots">•••</span></div>
+    </aside>
+
+    <main id="overview">
+      <header class="topbar"><div><span class="crumb">Projects</span><span class="slash">/</span><b>Retail events pipeline</b></div><div class="top-actions"><span class="env"><i></i> DEMO ENVIRONMENT</span><button class="icon-button" id="help-button" aria-label="About the project">?</button></div></header>
+      <section class="intro">
+        <div><div class="eyebrow"><span class="live-dot"></span> DATA ENGINEERING · END TO END</div><h1>Retail events<br><em>pipeline lab.</em></h1><p>A miniature batch pipeline that turns messy event logs into a clean, query-ready warehouse table.</p></div>
+        <div class="intro-side"><span class="date-label">LAST RUN</span><b id="last-run">Ready to run</b><span class="run-id">PIPELINE · SF-001</span><button class="run-button" id="run-button"><span>▶</span> Run pipeline</button></div>
+      </section>
+
+      <section class="metrics" aria-label="Pipeline summary">
+        <article class="metric"><span>RAW EVENTS</span><b id="raw-count">1,248</b><small>Source · clickstream JSONL</small></article>
+        <article class="metric"><span>VALID RECORDS</span><b id="valid-count">1,211</b><small><i class="green">●</i> Ready for transform</small></article>
+        <article class="metric"><span>QUARANTINED</span><b id="bad-count">37</b><small><i class="amber">●</i> Rejected by quality rules</small></article>
+        <article class="metric"><span>WAREHOUSE ROWS</span><b id="warehouse-count">1,184</b><small>After deduplication</small></article>
+      </section>
+
+      <section id="pipeline" class="panel pipeline-panel">
+        <div class="panel-heading"><div><span class="section-index">01 / PIPELINE</span><h2>Batch run stages</h2></div><span class="status-pill" id="pipeline-status"><i></i> READY</span></div>
+        <div class="pipeline-flow">
+          <article class="stage" data-stage="ingest"><div class="stage-icon source-icon">↓</div><div class="stage-title">Ingest</div><small>Object storage</small><div class="stage-meta">1,248 events</div></article><div class="connector"><span></span></div>
+          <article class="stage" data-stage="validate"><div class="stage-icon validate-icon">✓</div><div class="stage-title">Validate</div><small>Schema + rules</small><div class="stage-meta">37 quarantined</div></article><div class="connector"><span></span></div>
+          <article class="stage" data-stage="transform"><div class="stage-icon transform-icon">⟳</div><div class="stage-title">Transform</div><small>Clean + dedupe</small><div class="stage-meta">27 duplicates</div></article><div class="connector"><span></span></div>
+          <article class="stage" data-stage="load"><div class="stage-icon load-icon">▤</div><div class="stage-title">Load</div><small>Analytics table</small><div class="stage-meta">1,184 rows</div></article>
+        </div>
+        <div class="run-progress" id="run-progress" hidden><span id="progress-fill"></span></div>
+        <div class="pipeline-foot"><span><b>Schedule</b> Daily · 02:00 UTC</span><span><b>Format</b> JSONL → Parquet</span><span><b>Partition</b> event_date</span><span><b>Mode</b> Local simulation</span></div>
+      </section>
+
+      <div class="lower-grid">
+        <section class="panel" id="quality"><div class="panel-heading compact"><div><span class="section-index">02 / QUALITY</span><h2>Validation checks</h2></div><span class="quality-score"><b id="quality-score">97.0%</b> pass</span></div>
+          <div class="quality-list"><div class="quality-row"><span class="check">✓</span><span><b>Required fields present</b><small>event_id, user_id, event_type, timestamp</small></span><strong>1,235 / 1,248</strong></div><div class="quality-row"><span class="check">✓</span><span><b>Timestamp parseable</b><small>ISO-8601 UTC normalized</small></span><strong>1,226 / 1,248</strong></div><div class="quality-row"><span class="check">✓</span><span><b>Known event type</b><small>Conforms to event_type enum</small></span><strong>1,232 / 1,248</strong></div><div class="quality-row"><span class="check amber-check">!</span><span><b>Unique event key</b><small>Duplicates removed during transform</small></span><strong>1,221 / 1,248</strong></div></div>
+        </section>
+        <section class="panel chart-panel" id="warehouse"><div class="panel-heading compact"><div><span class="section-index">03 / WAREHOUSE</span><h2>Events by channel</h2></div><select id="period-select" aria-label="Chart period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div><div class="chart" id="chart" role="img" aria-label="Bar chart of clean events by channel"></div><div class="chart-legend"><span><i class="legend-web"></i> Web</span><span><i class="legend-app"></i> Mobile app</span><span class="chart-total">1,184 clean rows</span></div></section>
+      </div>
+
+      <section class="panel data-panel"><div class="panel-heading compact"><div><span class="section-index">04 / OUTPUT</span><h2>Warehouse preview</h2></div><div class="table-actions"><span class="table-count" id="table-count">Showing 6 rows</span><button class="text-button" id="download-button">Export CSV ↗</button></div></div><div class="table-wrap"><table><thead><tr><th>EVENT ID</th><th>EVENT TYPE</th><th>CHANNEL</th><th>EVENT DATE</th><th>AMOUNT (USD)</th><th>QUALITY</th></tr></thead><tbody id="table-body"></tbody></table></div><div class="table-footer"><span>Curated table · <code>analytics.fact_retail_events</code></span><span>Partitioned by event_date&nbsp; · &nbsp;Parquet</span></div></section>
+      <footer><span>STREAMFORGE · DATA PIPELINE LAB</span><span>Sample data only · Pipeline runs entirely in your browser</span></footer>
+    </main>
+  </div>
+  <dialog id="about-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close">×</button><div class="eyebrow">PROJECT NOTES</div><h2>Built for a data engineering portfolio.</h2><p>StreamForge demonstrates a small medallion-style batch pipeline: ingest raw event records, validate schema and business rules, quarantine invalid rows, normalize timestamps, deduplicate by event ID, and aggregate clean events for analytics.</p><p>The dashboard uses deterministic sample data and runs in your browser. It does not connect to a cloud account or external API.</p><button class="run-button dialog-done">Got it</button></form></dialog>
+</body>
+</html>
